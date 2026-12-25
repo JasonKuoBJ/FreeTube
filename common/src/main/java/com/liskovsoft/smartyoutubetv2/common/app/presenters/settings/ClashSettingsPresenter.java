@@ -93,7 +93,7 @@ public class ClashSettingsPresenter extends BasePresenter<Void> {
                             runOnUi(() -> {
                                 if (ok) {
                                     MessageHelpers.showLongMessage(getContext(),
-                                            "内置 Clash 已启动！SmartTube 流量已接管");
+                                            "内置 Clash 已启动！FreeTube 流量已接管");
                                 } else {
                                     MessageHelpers.showLongMessage(getContext(),
                                             "启动失败: " + mCoreManager.getLastError());
@@ -296,7 +296,7 @@ public class ClashSettingsPresenter extends BasePresenter<Void> {
     private void appendAutoStartToggle(AppDialogPresenter dialog) {
         dialog.appendSingleSwitch(UiOptionItem.from(
                 getContext().getString(R.string.clash_auto_start),
-                "打开 SmartTube 时自动启动内置 Clash 并连接",
+                "打开 FreeTube 时自动启动内置 Clash 并连接",
                 option -> mClashData.setAutoStart(option.isSelected()),
                 mClashData.isAutoStart()
         ));

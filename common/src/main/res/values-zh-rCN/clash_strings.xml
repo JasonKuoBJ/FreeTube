@@ -9,6 +9,6 @@
     <string name="clash_mode_global">全局代理 Global</string>
     <string name="clash_mode_direct">直连模式 Direct</string>
     <string name="clash_profiles_manage">订阅与配置管理</string>
-    <string name="clash_auto_start">启动 SmartTube 时自动连接</string>
+    <string name="clash_auto_start">启动 FreeTube 时自动连接</string>
     <string name="clash_view_logs">查看内核运行日志</string>
 </resources>

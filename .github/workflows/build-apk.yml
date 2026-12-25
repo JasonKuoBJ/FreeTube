@@ -1,4 +1,4 @@
-name: Build SmartTube Clash APK
+name: Build FreeTube Clash APK
 
 on:
   push:
@@ -31,12 +31,12 @@ jobs:
           yes | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --licenses || true
           $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager "platforms;android-34" "build-tools;30.0.3" "build-tools;34.0.0"
 
-      - name: Build SmartTube Beta Debug APK (with Built-in Mihomo Clash)
+      - name: Build FreeTube Beta Debug APK (with Built-in Mihomo Clash)
         run: ./gradlew :smarttubetv:assembleStbetaDebug --no-daemon --stacktrace
 
       - name: Upload APK Artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: SmartTube-Clash-APKs
+          name: FreeTube-Clash-APKs
           path: smarttubetv/build/outputs/apk/stbeta/debug/*.apk
           if-no-files-found: error
