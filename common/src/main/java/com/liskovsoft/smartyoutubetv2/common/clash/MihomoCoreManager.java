@@ -13,6 +13,8 @@ import com.liskovsoft.smartyoutubetv2.common.proxy.ProxyManager;
 
 import java.io.BufferedReader;
 import java.io.File;
+import java.io.FileOutputStream;
+import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.nio.charset.Charset;
 import java.text.SimpleDateFormat;
@@ -192,6 +194,7 @@ public class MihomoCoreManager {
             if (!clashDir.exists()) {
                 clashDir.mkdirs();
             }
+            ensureGeoFilesExtracted(clashDir);
             File activeConfigFile = new File(clashDir, ACTIVE_CONFIG_NAME);
             if (!ClashProfileManager.writeFileText(activeConfigFile, patchedYaml)) {
                 mLastError = "写入运行配置 config.yaml 失败";
@@ -363,6 +366,28 @@ public class MihomoCoreManager {
                 }
             }
         } catch (Exception ignored) {
+        }
+    }
+
+    private void ensureGeoFilesExtracted(File clashDir) {
+        String[] geoFiles = {"GeoSite.dat", "GeoIP.dat", "Country.mmdb"};
+        for (String name : geoFiles) {
+            File target = new File(clashDir, name);
+            if (target.exists() && target.length() > 1024) {
+                continue;
+            }
+            try (InputStream is = mContext.getAssets().open("clash/" + name);
+                 FileOutputStream fos = new FileOutputStream(target)) {
+                byte[] buf = new byte[16384];
+                int n;
+                while ((n = is.read(buf)) != -1) {
+                    fos.write(buf, 0, n);
+                }
+                fos.flush();
+                appendLog("已释放内置规则库: " + name + " (" + target.length() + " bytes)");
+            } catch (Exception e) {
+                appendLog("警告: 释放内置规则库 " + name + " 失败: " + e.getMessage());
+            }
         }
     }
 

@@ -308,6 +308,45 @@ tasks.register('downloadMihomoCore') {
             outFile.setExecutable(true, false)
             println "[Mihomo] Ready: ${outFile} (${outFile.length()} bytes)"
         }
+
+        // Also bundle offline GeoSite.dat, GeoIP.dat, Country.mmdb so Mihomo starts 100% offline in China
+        def geoDir = file("${projectDir}/src/main/assets/clash")
+        geoDir.mkdirs()
+        def geoMap = [
+            'GeoSite.dat'  : 'https://github.com/MetaCubeX/meta-rules-dat/releases/download/latest/geosite.dat',
+            'GeoIP.dat'    : 'https://github.com/MetaCubeX/meta-rules-dat/releases/download/latest/geoip.dat',
+            'Country.mmdb' : 'https://github.com/MetaCubeX/meta-rules-dat/releases/download/latest/country.mmdb'
+        ]
+        geoMap.each { fileName, urlStr ->
+            def outFile = new File(geoDir, fileName)
+            if (outFile.exists() && outFile.length() > 100 * 1024) {
+                println "[Mihomo] Using cached geodata ${outFile}"
+                return
+            }
+            println "[Mihomo] Downloading ${urlStr} -> ${outFile}"
+            def conn = new URL(urlStr).openConnection()
+            conn.setInstanceFollowRedirects(true)
+            conn.setConnectTimeout(20000)
+            conn.setReadTimeout(60000)
+            int redirects = 0
+            while (conn.responseCode in [301, 302, 303, 307, 308] && redirects < 5) {
+                def loc = conn.getHeaderField('Location')
+                conn = new URL(loc).openConnection()
+                conn.setInstanceFollowRedirects(true)
+                conn.setConnectTimeout(20000)
+                conn.setReadTimeout(60000)
+                redirects++
+            }
+            if (conn.responseCode != 200) {
+                throw new GradleException("Failed to download geodata (${urlStr}): HTTP ${conn.responseCode}")
+            }
+            conn.inputStream.withCloseable { rawIn ->
+                outFile.withOutputStream { fos ->
+                    fos << rawIn
+                }
+            }
+            println "[Mihomo] Ready geodata: ${outFile} (${outFile.length()} bytes)"
+        }
     }
 }
 

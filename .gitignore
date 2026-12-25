@@ -78,3 +78,6 @@ smarttubetv/src/main/jniLibs/**/libmihomo.so
 # Local release signing credentials
 keystore.properties
 *.jks
+smarttubetv/src/main/assets/clash/GeoSite.dat
+smarttubetv/src/main/assets/clash/GeoIP.dat
+smarttubetv/src/main/assets/clash/Country.mmdb

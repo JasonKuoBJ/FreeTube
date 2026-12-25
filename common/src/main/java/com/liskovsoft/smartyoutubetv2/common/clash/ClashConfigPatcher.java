@@ -28,7 +28,11 @@ public class ClashConfigPatcher {
             "ipv6",
             "unified-delay",
             "tcp-concurrent",
-            "profile"
+            "profile",
+            "dns",
+            "geodata-mode",
+            "geo-auto-update",
+            "geox-url"
     ));
 
     /**
@@ -73,6 +77,23 @@ public class ClashConfigPatcher {
         header.append("profile:\n");
         header.append("  store-selected: true\n");
         header.append("  store-fake-ip: false\n");
+        header.append("geodata-mode: true\n");
+        header.append("geo-auto-update: false\n");
+        header.append("dns:\n");
+        header.append("  enable: true\n");
+        header.append("  ipv6: false\n");
+        header.append("  enhanced-mode: redir-host\n");
+        header.append("  default-nameserver:\n");
+        header.append("    - 223.5.5.5\n");
+        header.append("    - 119.29.29.29\n");
+        header.append("  nameserver:\n");
+        header.append("    - 223.5.5.5\n");
+        header.append("    - 119.29.29.29\n");
+        header.append("    - https://doh.pub/dns-query\n");
+        header.append("    - https://dns.alidns.com/dns-query\n");
+        header.append("  fallback:\n");
+        header.append("    - https://1.1.1.1/dns-query\n");
+        header.append("    - https://8.8.8.8/dns-query\n");
         header.append("\n");
 
         if (rawYaml == null || rawYaml.trim().isEmpty()) {
