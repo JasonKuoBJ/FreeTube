@@ -644,6 +644,13 @@ public class GeneralSettingsPresenter extends BasePresenter<Void> {
     private void appendNetworkCategory(AppDialogPresenter settingsPresenter) {
         String title = getContext().getString(R.string.network_settings);
         settingsPresenter.appendSingleButton(UiOptionItem.from(title, optionItem -> {
+            settingsPresenter.appendSingleButton(UiOptionItem.from(
+                    getContext().getString(R.string.settings_clash_vpn),
+                    opt -> {
+                        settingsPresenter.closeDialog();
+                        ClashSettingsPresenter.instance(getContext()).show();
+                    }));
+
             appendNetworkErrorFixing(settingsPresenter);
 
             appendProxyManager(settingsPresenter);

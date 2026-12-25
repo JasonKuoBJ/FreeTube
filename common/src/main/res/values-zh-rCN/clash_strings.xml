@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_clash_vpn">Clash 代理 (VPN)</string>
+    <string name="clash_enable_proxy">启用内置 Clash 代理</string>
+    <string name="clash_qr_web_manage">扫码手机管理（导入订阅 / 切节点）</string>
+    <string name="clash_select_nodes">代理节点选择与测速</string>
+    <string name="clash_proxy_mode">代理模式</string>
+    <string name="clash_mode_rule">规则模式 Rule（推荐）</string>
+    <string name="clash_mode_global">全局代理 Global</string>
+    <string name="clash_mode_direct">直连模式 Direct</string>
+    <string name="clash_profiles_manage">订阅与配置管理</string>
+    <string name="clash_auto_start">启动 SmartTube 时自动连接</string>
+    <string name="clash_view_logs">查看内核运行日志</string>
+</resources>

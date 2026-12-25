@@ -138,6 +138,10 @@ android {
     }
 
     packagingOptions {
+        // Ensure libmihomo.so is extracted to nativeLibraryDir so it can be executed on Android 10+
+        jniLibs {
+            useLegacyPackaging = true
+        }
         // openvpn module fix: More than one file was found with OS independent path 'META-INF/com.android.tools/proguard/coroutines.pro'
         //exclude 'META-INF/com.android.tools/proguard/coroutines.pro'
         // Not working!
@@ -255,3 +259,56 @@ dependencies {
 
     implementation 'androidx.work:work-runtime:' + workVersion
 }
+
+// Automatically download official MetaCubeX/mihomo Android binaries into jniLibs/<abi>/libmihomo.so
+tasks.register('downloadMihomoCore') {
+    def mihomoVersion = 'v1.19.36'
+    def abiMap = [
+        'arm64-v8a'  : "mihomo-android-arm64-v8-${mihomoVersion}.gz",
+        'armeabi-v7a': "mihomo-android-armv7-${mihomoVersion}.gz",
+        'x86'        : "mihomo-android-386-${mihomoVersion}.gz"
+    ]
+    def jniLibsDir = file("${projectDir}/src/main/jniLibs")
+
+    doLast {
+        abiMap.each { abi, assetName ->
+            def outDir = new File(jniLibsDir, abi)
+            def outFile = new File(outDir, 'libmihomo.so')
+            if (outFile.exists() && outFile.length() > 1024 * 1024) {
+                println "[Mihomo] Using cached ${outFile}"
+                return
+            }
+            outDir.mkdirs()
+            def downloadUrl = "https://github.com/MetaCubeX/mihomo/releases/download/${mihomoVersion}/${assetName}"
+            println "[Mihomo] Downloading ${downloadUrl} -> ${outFile}"
+            def conn = new URL(downloadUrl).openConnection()
+            conn.setInstanceFollowRedirects(true)
+            conn.setConnectTimeout(20000)
+            conn.setReadTimeout(60000)
+            // Handle cross-host GitHub release redirects (github.com -> objects.githubusercontent.com)
+            int redirects = 0
+            while (conn.responseCode in [301, 302, 303, 307, 308] && redirects < 5) {
+                def loc = conn.getHeaderField('Location')
+                conn = new URL(loc).openConnection()
+                conn.setInstanceFollowRedirects(true)
+                conn.setConnectTimeout(20000)
+                conn.setReadTimeout(60000)
+                redirects++
+            }
+            if (conn.responseCode != 200) {
+                throw new GradleException("Failed to download Mihomo core (${downloadUrl}): HTTP ${conn.responseCode}")
+            }
+            conn.inputStream.withCloseable { rawIn ->
+                new java.util.zip.GZIPInputStream(rawIn).withCloseable { gzIn ->
+                    outFile.withOutputStream { fos ->
+                        fos << gzIn
+                    }
+                }
+            }
+            outFile.setExecutable(true, false)
+            println "[Mihomo] Ready: ${outFile} (${outFile.length()} bytes)"
+        }
+    }
+}
+
+preBuild.dependsOn('downloadMihomoCore')

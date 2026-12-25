@@ -71,3 +71,6 @@ tmp/
 fabric.properties
 *BAK.java
 hs_err_pid*.log
+
+# Built-in Mihomo (Clash.Meta) binaries (auto-downloaded by Gradle downloadMihomoCore task)
+smarttubetv/src/main/jniLibs/**/libmihomo.so

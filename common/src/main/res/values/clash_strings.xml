@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_clash_vpn">Clash VPN</string>
+    <string name="clash_enable_proxy">Enable Built-in Clash Proxy</string>
+    <string name="clash_qr_web_manage">QR Code Phone Manager (Import &amp; Control)</string>
+    <string name="clash_select_nodes">Select Proxy Node &amp; Speed Test</string>
+    <string name="clash_proxy_mode">Proxy Mode</string>
+    <string name="clash_mode_rule">Rule Mode (Recommended)</string>
+    <string name="clash_mode_global">Global Proxy Mode</string>
+    <string name="clash_mode_direct">Direct Mode</string>
+    <string name="clash_profiles_manage">Subscriptions &amp; Profiles</string>
+    <string name="clash_auto_start">Auto-connect on Startup</string>
+    <string name="clash_view_logs">View Mihomo Core Logs</string>
+</resources>

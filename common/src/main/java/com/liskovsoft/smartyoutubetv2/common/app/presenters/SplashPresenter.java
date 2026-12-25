@@ -27,6 +27,7 @@ import com.liskovsoft.smartyoutubetv2.common.misc.MediaServiceManager;
 import com.liskovsoft.smartyoutubetv2.common.misc.StreamReminderService;
 import com.liskovsoft.smartyoutubetv2.common.prefs.AccountsData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.GeneralData;
+import com.liskovsoft.smartyoutubetv2.common.clash.MihomoCoreManager;
 import com.liskovsoft.smartyoutubetv2.common.proxy.ProxyManager;
 import com.liskovsoft.smartyoutubetv2.common.utils.IntentExtractor;
 import com.liskovsoft.smartyoutubetv2.common.utils.SimpleEditDialog;
@@ -173,6 +174,8 @@ public class SplashPresenter extends BasePresenter<SplashView> {
 
     private void initProxy() {
         if (getContext() != null) {
+            // Auto-start built-in Clash (Mihomo) core if enabled before networking begins.
+            MihomoCoreManager.instance(getContext()).autoStartIfEnabled();
             // Apply proxy config after global prefs but before starting networking.
             if (GeneralData.instance(getContext()).isProxyEnabled()) {
                 new ProxyManager(getContext()).configureSystemProxy();

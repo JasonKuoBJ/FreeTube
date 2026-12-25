@@ -103,4 +103,7 @@ dependencies {
     implementation project(':appupdatechecker2')
 
     implementation project(':slidableactivity') // https://github.com/r0adkll/Slidr
+
+    // Offline QR code generation for Built-in Clash LAN WebUI
+    implementation 'com.google.zxing:core:3.5.3'
 }
