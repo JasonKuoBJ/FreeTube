@@ -8,6 +8,7 @@ import androidx.work.Configuration;
 
 import com.liskovsoft.sharedutils.helpers.Helpers;
 import com.liskovsoft.sharedutils.helpers.MessageHelpers;
+import com.liskovsoft.sharedutils.locale.LocaleUpdater;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.BrowseSection;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.BrowsePresenter;
 import com.liskovsoft.smartyoutubetv2.common.app.views.AddDeviceView;
@@ -84,6 +85,7 @@ public class MainApplication extends MultiDexApplication implements Configuratio
             }
         }
 
+        initDefaultChineseLocale();
         setupGlobalExceptionHandler();
         setupViewManager();
         // A live stream with only a SABR URL is asked its head over it, before the player exists (e.g. a prefetch)
@@ -99,6 +101,27 @@ public class MainApplication extends MultiDexApplication implements Configuratio
     @Override
     public Configuration getWorkManagerConfiguration() {
         return new Configuration.Builder().build();
+    }
+
+    /**
+     * Default app language to Simplified Chinese (zh_CN) on first launch if the user
+     * hasn't explicitly configured a language yet.
+     */
+    private void initDefaultChineseLocale() {
+        try {
+            android.content.SharedPreferences prefs = getSharedPreferences("freetube_locale_init", MODE_PRIVATE);
+            if (!prefs.getBoolean("default_zh_applied", false)) {
+                LocaleUpdater updater = new LocaleUpdater(this);
+                String currentLang = updater.getPreferredLanguage();
+                if (currentLang == null || currentLang.isEmpty()) {
+                    updater.setPreferredLanguage("zh_CN");
+                    LocaleUpdater.clearCache();
+                }
+                prefs.edit().putBoolean("default_zh_applied", true).apply();
+            }
+            LocaleUpdater.applySavedLocale(this);
+        } catch (Exception ignored) {
+        }
     }
 
     private void setupViewManager() {

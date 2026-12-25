@@ -61,6 +61,7 @@ public class LanguageSettingsPresenter extends BasePresenter<Void> {
                     entry.getKey(),
                     option -> {
                         mLangUpdater.setPreferredLanguage(entry.getValue());
+                        LocaleUpdater.clearCache();
                         mRestartApp = true;
                         //settingsPresenter.closeDialog(); // sometimes cause crashes
                     },
@@ -103,9 +104,17 @@ public class LanguageSettingsPresenter extends BasePresenter<Void> {
      */
     private Map<String, String> getSupportedLanguages() {
         LinkedHashMap<String, String> map = new LinkedHashMap<>();
+        map.put("简体中文 (默认)", "zh_CN");
+        map.put("中文 (繁體)", "zh_TW");
         String language = LocaleUtility.getCurrentLocale(getContext()).getDisplayLanguage();
         map.put(getContext().getResources().getString(R.string.default_lang) + " - " + language, "");
-        return Helpers.getMap(Helpers.sortNatural(getContext().getResources().getStringArray(R.array.supported_languages)), "|", map);
+        Map<String, String> all = Helpers.getMap(Helpers.sortNatural(getContext().getResources().getStringArray(R.array.supported_languages)), "|", new LinkedHashMap<>());
+        for (Entry<String, String> e : all.entrySet()) {
+            if (!"zh_CN".equals(e.getValue()) && !"zh_TW".equals(e.getValue())) {
+                map.put(e.getKey(), e.getValue());
+            }
+        }
+        return map;
     }
 
     private Map<String, String> getSupportedCountries() {
