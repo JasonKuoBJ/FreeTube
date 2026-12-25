@@ -86,14 +86,15 @@ public class ClashConfigPatcher {
         header.append("  default-nameserver:\n");
         header.append("    - 223.5.5.5\n");
         header.append("    - 119.29.29.29\n");
+        header.append("    - 114.114.114.114\n");
+        header.append("  proxy-server-nameserver:\n");
+        header.append("    - 223.5.5.5\n");
+        header.append("    - 119.29.29.29\n");
+        header.append("    - 114.114.114.114\n");
         header.append("  nameserver:\n");
         header.append("    - 223.5.5.5\n");
         header.append("    - 119.29.29.29\n");
-        header.append("    - https://doh.pub/dns-query\n");
-        header.append("    - https://dns.alidns.com/dns-query\n");
-        header.append("  fallback:\n");
-        header.append("    - https://1.1.1.1/dns-query\n");
-        header.append("    - https://8.8.8.8/dns-query\n");
+        header.append("    - 114.114.114.114\n");
         header.append("\n");
 
         if (rawYaml == null || rawYaml.trim().isEmpty()) {

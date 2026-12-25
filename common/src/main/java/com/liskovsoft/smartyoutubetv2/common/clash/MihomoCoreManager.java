@@ -237,8 +237,13 @@ public class MihomoCoreManager {
         mClashData.setEnabled(true);
         applySmartTubeProxy(true);
 
-        // Restore previously selected nodes in background
-        new Thread(this::restoreSelectedNodes, "MihomoRestoreNodes").start();
+        // Restore previously selected nodes in background (and ensure GLOBAL isn't stuck on DIRECT)
+        new Thread(() -> {
+            restoreSelectedNodes();
+            if (ClashData.MODE_GLOBAL.equals(mClashData.getMode())) {
+                ensureGlobalGroupHasProxy();
+            }
+        }, "MihomoRestoreNodes").start();
         return true;
     }
 
@@ -286,6 +291,9 @@ public class MihomoCoreManager {
         if (isRunning()) {
             boolean ok = getApiClient().setMode(mode);
             appendLog("切换代理模式 -> " + mode + (ok ? " (成功)" : " (失败)"));
+            if (ok && ClashData.MODE_GLOBAL.equals(mode)) {
+                ensureGlobalGroupHasProxy();
+            }
             return ok;
         }
         return true;
@@ -353,6 +361,62 @@ public class MihomoCoreManager {
             }
         }
         return isRunning();
+    }
+
+    /**
+     * In Mihomo, the built-in GLOBAL group defaults to DIRECT. When the user selects
+     * Global mode, automatically switch GLOBAL to the main proxy group / first real node
+     * if it is currently pointing to DIRECT or REJECT.
+     */
+    private void ensureGlobalGroupHasProxy() {
+        try {
+            ClashApiClient api = getApiClient();
+            ClashApiClient.ProxiesSnapshot snap = api.getProxies();
+            ClashApiClient.ProxyGroup globalGroup = null;
+            for (ClashApiClient.ProxyGroup g : snap.groups) {
+                if ("GLOBAL".equals(g.name)) {
+                    globalGroup = g;
+                    break;
+                }
+            }
+            if (globalGroup == null) {
+                return;
+            }
+            String current = globalGroup.now == null ? "" : globalGroup.now;
+            if (!current.isEmpty()
+                    && !"DIRECT".equalsIgnoreCase(current)
+                    && !"REJECT".equalsIgnoreCase(current)
+                    && !"COMPATIBLE".equalsIgnoreCase(current)) {
+                return;
+            }
+            // Prefer the first non-GLOBAL Selector/URLTest group from the subscription
+            String candidate = null;
+            for (ClashApiClient.ProxyGroup g : snap.groups) {
+                if (!"GLOBAL".equals(g.name) && globalGroup.all.contains(g.name)) {
+                    candidate = g.name;
+                    break;
+                }
+            }
+            // Fallback to first real proxy node in GLOBAL
+            if (candidate == null) {
+                for (String n : globalGroup.all) {
+                    if (!"DIRECT".equalsIgnoreCase(n)
+                            && !"REJECT".equalsIgnoreCase(n)
+                            && !"COMPATIBLE".equalsIgnoreCase(n)
+                            && !"PASS".equalsIgnoreCase(n)) {
+                        candidate = n;
+                        break;
+                    }
+                }
+            }
+            if (candidate != null) {
+                if (api.selectProxy("GLOBAL", candidate)) {
+                    mClashData.saveSelectedNode("GLOBAL", candidate);
+                    appendLog("全局模式自动选定代理: " + candidate);
+                }
+            }
+        } catch (Exception ignored) {
+        }
     }
 
     private void restoreSelectedNodes() {
