@@ -5,13 +5,20 @@ import android.view.KeyEvent;
 import com.liskovsoft.sharedutils.helpers.MessageHelpers;
 import com.liskovsoft.smartyoutubetv2.common.R;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.manager.PlayerUI;
+import com.liskovsoft.smartyoutubetv2.common.app.models.playback.ui.OptionItem;
+import com.liskovsoft.smartyoutubetv2.common.app.models.playback.ui.UiOptionItem;
+import com.liskovsoft.smartyoutubetv2.common.app.presenters.AppDialogPresenter;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.PlaybackPresenter;
+import com.liskovsoft.smartyoutubetv2.common.app.presenters.settings.ClashSettingsPresenter;
+import com.liskovsoft.smartyoutubetv2.common.app.presenters.settings.PlayerSettingsPresenter;
 import com.liskovsoft.smartyoutubetv2.common.prefs.GeneralData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.PlayerData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.PlayerTweaksData;
 import com.liskovsoft.smartyoutubetv2.common.utils.Utils;
 
+import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.List;
 import java.util.Map;
 
 public class PlayerKeyTranslator extends GlobalKeyTranslator {
@@ -44,6 +51,7 @@ public class PlayerKeyTranslator extends GlobalKeyTranslator {
             playbackPresenter.onButtonClicked(R.id.action_video_speed, currentSpeed != 1.0f ? PlayerUI.BUTTON_ON : PlayerUI.BUTTON_OFF);
         }
     };
+    private final Runnable quickMenuAction = this::showPlayerQuickMenu;
 
     public PlayerKeyTranslator(Context context) {
         super(context);
@@ -100,6 +108,9 @@ public class PlayerKeyTranslator extends GlobalKeyTranslator {
         super.initActionMapping();
 
         Map<Integer, Runnable> actionMapping = getActionMapping();
+
+        // BBLLPlus-style: Menu key opens/closes quick playback settings overlay
+        actionMapping.put(KeyEvent.KEYCODE_MENU, quickMenuAction);
 
         if (mGeneralData.isRemapSToSpeedToggleEnabled()) { // New mapping check
             actionMapping.put(KeyEvent.KEYCODE_S, speedToggleAction);
@@ -193,6 +204,54 @@ public class PlayerKeyTranslator extends GlobalKeyTranslator {
         if (playbackPresenter != null && playbackPresenter.getView() != null) {
             Utils.volumeUp(mContext, playbackPresenter.getView(), up);
         }
+    }
+
+    /**
+     * BBLLPlus-style quick playback menu invoked via TV remote MENU key.
+     */
+    private void showPlayerQuickMenu() {
+        AppDialogPresenter dialog = AppDialogPresenter.instance(mContext);
+        if (dialog.isDialogShown()) {
+            dialog.closeDialog();
+            return;
+        }
+        PlaybackPresenter presenter = getPlaybackPresenter();
+        if (presenter == null || presenter.getView() == null) {
+            return;
+        }
+
+        List<OptionItem> items = new ArrayList<>();
+        items.add(UiOptionItem.from("画质 / 音轨设置", "切换 1080p / 720p / 4K 编码与音轨", opt -> {
+            dialog.closeDialog();
+            presenter.onButtonClicked(R.id.lb_control_high_quality, PlayerUI.BUTTON_OFF);
+        }));
+        items.add(UiOptionItem.from("播放倍速 (" + presenter.getView().getSpeed() + "x)", "快速调整播放速度", opt -> {
+            dialog.closeDialog();
+            presenter.onButtonClicked(R.id.action_video_speed, PlayerUI.BUTTON_OFF);
+        }));
+        items.add(UiOptionItem.from("字幕开关与语言", "选择或关闭视频字幕", opt -> {
+            dialog.closeDialog();
+            presenter.onButtonClicked(R.id.lb_control_closed_captioning, PlayerUI.BUTTON_OFF);
+        }));
+        items.add(UiOptionItem.from("快进步长设置", "调整方向键每次快进/快退秒数", opt -> {
+            dialog.closeDialog();
+            presenter.onButtonClicked(R.id.action_seek_interval, PlayerUI.BUTTON_OFF);
+        }));
+        items.add(UiOptionItem.from("画面比例 / 缩放", "调整全屏裁剪与宽高比", opt -> {
+            dialog.closeDialog();
+            presenter.onButtonClicked(R.id.action_video_zoom, PlayerUI.BUTTON_OFF);
+        }));
+        items.add(UiOptionItem.from("Clash 代理 / 切换节点", "不退出视频直接切换代理节点或测速", opt -> {
+            dialog.closeDialog();
+            ClashSettingsPresenter.instance(mContext).show();
+        }));
+        items.add(UiOptionItem.from("更多播放器设置", "打开完整播放器选项", opt -> {
+            dialog.closeDialog();
+            PlayerSettingsPresenter.instance(mContext).show();
+        }));
+
+        dialog.appendStringsCategory("快捷控制", items);
+        dialog.showDialog("播放快捷菜单");
     }
 
     private PlaybackPresenter getPlaybackPresenter() {

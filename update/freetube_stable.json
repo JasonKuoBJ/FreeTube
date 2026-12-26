@@ -1,0 +1,36 @@
+{
+  "package": {
+    "downloadUrl": "https://github.com/JasonKuoBJ/FreeTube/releases/download/v33.03-freetube.2/FreeTube_stable_33.03_universal.apk",
+    "downloadUrlList": [
+      "https://github.com/JasonKuoBJ/FreeTube/releases/download/v33.03-freetube.2/FreeTube_stable_33.03_universal.apk",
+      "https://ghfast.top/https://github.com/JasonKuoBJ/FreeTube/releases/download/v33.03-freetube.2/FreeTube_stable_33.03_universal.apk"
+    ],
+    "downloadUrlList_arm64-v8a": [
+      "https://github.com/JasonKuoBJ/FreeTube/releases/download/v33.03-freetube.2/FreeTube_stable_33.03_arm64-v8a.apk",
+      "https://ghfast.top/https://github.com/JasonKuoBJ/FreeTube/releases/download/v33.03-freetube.2/FreeTube_stable_33.03_arm64-v8a.apk"
+    ],
+    "downloadUrlList_armeabi-v7a": [
+      "https://github.com/JasonKuoBJ/FreeTube/releases/download/v33.03-freetube.2/FreeTube_stable_33.03_armeabi-v7a.apk",
+      "https://ghfast.top/https://github.com/JasonKuoBJ/FreeTube/releases/download/v33.03-freetube.2/FreeTube_stable_33.03_armeabi-v7a.apk"
+    ],
+    "downloadUrlList_x86": [
+      "https://github.com/JasonKuoBJ/FreeTube/releases/download/v33.03-freetube.2/FreeTube_stable_33.03_x86.apk",
+      "https://ghfast.top/https://github.com/JasonKuoBJ/FreeTube/releases/download/v33.03-freetube.2/FreeTube_stable_33.03_x86.apk"
+    ]
+  },
+  "33.03": {
+    "versionCode": 2493,
+    "changelog": [
+      "New FreeTube icon (YouTube play + key emblem)",
+      "Self-hosted in-app OTA updater with China mirror fallback",
+      "BBLLPlus-style player UX: Menu key quick settings & smooth linear progress seek",
+      "Optimized for 2GB RAM / 16GB ROM old TVs: 1080p AVC default & lightweight background tasks"
+    ],
+    "changelog_zh": [
+      "全新 FreeTube 钥匙解锁 YouTube 风格图标与电视横幅",
+      "新增 FreeTube 专属应用内一键更新（指向你的 GitHub 仓库并支持中国大陆镜像回退）",
+      "参考 BBLLPlus 优化播放体验：遥控器菜单键一键唤醒快捷菜单、进度条平滑线性快进、确认键暂停/播放",
+      "针对 2GB RAM + 16GB ROM 老电视优化：默认 1080p 硬件解码画质、低内存缓冲、关闭无用后台服务与缩略图预览"
+    ]
+  }
+}

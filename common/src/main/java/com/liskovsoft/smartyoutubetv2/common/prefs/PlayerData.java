@@ -711,28 +711,13 @@ public class PlayerData extends DataChangeBase implements PlayerConstants, Profi
     }
 
     public FormatItem getDefaultAudioFormat() {
-        // Android 4 (probably some others) doesn't support opus (ac3 will be reverted to opus)
-        // Note, 5.1 mp4a doesn't work in 5.1 mode
-        // Use opus (ac3 fallback) on modern devices. vp9 and opus should be supported at the same time?
-        return DeviceHelpers.isVP9ResolutionSupported(2160) ? FormatItem.AUDIO_51_AC3 : FormatItem.AUDIO_HQ_MP4A;
+        // Prefer lightweight universally-compatible AAC stereo for 2GB RAM TVs
+        return FormatItem.AUDIO_HQ_MP4A;
     }
 
     public FormatItem getDefaultVideoFormat() {
-        FormatItem formatItem = mDefaultVideoFormats.get(Build.MODEL);
-
-        if (formatItem == null) {
-            if (VERSION.SDK_INT <= 19) { // Android 4 playback crash fix (memory leak?)
-                formatItem = FormatItem.VIDEO_SD_AVC_30;
-            } else if (VERSION.SDK_INT <= 23 && DeviceHelpers.isVP9ResolutionSupported(1080)) {
-                formatItem = FormatItem.VIDEO_FHD_VP9_60;
-            } else if (DeviceHelpers.isVP9ResolutionSupported(2160)) {
-                formatItem = FormatItem.VIDEO_4K_VP9_60;
-            } else if (DeviceHelpers.isVP9ResolutionSupported(1080)) {
-                formatItem = FormatItem.VIDEO_FHD_VP9_60;
-            }
-        }
-
-        return formatItem != null ? formatItem : FormatItem.VIDEO_HD_AVC_30;
+        // Default to hardware-friendly 1080p AVC for smooth playback on 2GB RAM old TVs
+        return FormatItem.VIDEO_FHD_AVC_30;
     }
 
     public FormatItem getDefaultSubtitleFormat() {
@@ -785,10 +770,10 @@ public class PlayerData extends DataChangeBase implements PlayerConstants, Profi
         String[] split = Helpers.splitData(data);
 
         int yellowOnSemiBgSubIdx = 4;
-        mOKButtonBehavior = Helpers.parseInt(split, 0, OK_ONLY_UI);
-        mUiHideTimeoutSec = Helpers.parseInt(split, 1, 3);
+        mOKButtonBehavior = Helpers.parseInt(split, 0, OK_UI_AND_PAUSE);
+        mUiHideTimeoutSec = Helpers.parseInt(split, 1, 4);
         // mIsAbsoluteDateEnabled
-        mSeekPreviewMode = Helpers.parseInt(split, 3, SEEK_PREVIEW_SINGLE);
+        mSeekPreviewMode = Helpers.parseInt(split, 3, SEEK_PREVIEW_NONE);
         mIsSeekConfirmPauseEnabled = Helpers.parseBoolean(split, 4, false);
         mIsClockEnabled = Helpers.parseBoolean(split, 5, true);
         mIsRemainingTimeEnabled = Helpers.parseBoolean(split, 6, true);
@@ -797,7 +782,7 @@ public class PlayerData extends DataChangeBase implements PlayerConstants, Profi
         mVideoFormat = Helpers.firstNonNull(ExoFormatItem.from(Helpers.parseStr(split, 9)), getDefaultVideoFormat());
         mAudioFormat = Helpers.firstNonNull(ExoFormatItem.from(Helpers.parseStr(split, 10)), getDefaultAudioFormat());
         mSubtitleFormat = Helpers.firstNonNull(ExoFormatItem.from(Helpers.parseStr(split, 11)), getDefaultSubtitleFormat());
-        mVideoBufferType = Helpers.parseInt(split, 12, PlayerEngine.BUFFER_MEDIUM);
+        mVideoBufferType = Helpers.parseInt(split, 12, PlayerEngine.BUFFER_LOW);
         mSubtitleStyleIndex = Helpers.parseInt(split, 13, yellowOnSemiBgSubIdx);
         mResizeMode = Helpers.parseInt(split, 14, PlayerEngine.RESIZE_MODE_DEFAULT);
         mSpeed = Helpers.parseFloat(split, 15, 1.0f);
@@ -821,7 +806,7 @@ public class PlayerData extends DataChangeBase implements PlayerConstants, Profi
         mIsEndingTimeEnabled = Helpers.parseBoolean(split, 34, false);
         mIsDoubleRefreshRateEnabled = Helpers.parseBoolean(split, 35, true);
         mIsSeekConfirmPlayEnabled = Helpers.parseBoolean(split, 36, false);
-        mSeekIncrementMs = Helpers.parseInt(split, 37, 10_000);
+        mSeekIncrementMs = Helpers.parseInt(split, 37, 5_000);
         // old subs size px
         mSubtitleScale = Helpers.parseFloat(split, 39, 1.0f);
         mPlayerVolume = Helpers.parseFloat(split, 40, 1.0f);

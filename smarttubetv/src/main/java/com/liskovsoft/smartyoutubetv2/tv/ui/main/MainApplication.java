@@ -86,6 +86,7 @@ public class MainApplication extends MultiDexApplication implements Configuratio
         }
 
         initDefaultChineseLocale();
+        initFreeTubeLowRamDefaults();
         setupGlobalExceptionHandler();
         setupViewManager();
         // A live stream with only a SABR URL is asked its head over it, before the player exists (e.g. a prefetch)
@@ -120,6 +121,28 @@ public class MainApplication extends MultiDexApplication implements Configuratio
                 prefs.edit().putBoolean("default_zh_applied", true).apply();
             }
             LocaleUpdater.applySavedLocale(this);
+        } catch (Exception ignored) {
+        }
+    }
+
+    /**
+     * One-time migration for 2GB RAM + 16GB ROM old TVs and BBLLPlus-style playback UX:
+     * Sets default 1080p AVC format, low memory buffer, OK-to-pause, 5s linear seek,
+     * and disables heavy storyboard seek previews.
+     */
+    private void initFreeTubeLowRamDefaults() {
+        try {
+            android.content.SharedPreferences prefs = getSharedPreferences("freetube_locale_init", MODE_PRIVATE);
+            if (!prefs.getBoolean("low_ram_1080p_v1", false)) {
+                PlayerData pd = PlayerData.instance(this);
+                pd.setFormat(com.liskovsoft.smartyoutubetv2.common.exoplayer.selector.FormatItem.VIDEO_FHD_AVC_30);
+                pd.setVideoBufferType(com.liskovsoft.smartyoutubetv2.common.app.models.playback.manager.PlayerEngine.BUFFER_LOW);
+                pd.setOKButtonBehavior(PlayerData.OK_UI_AND_PAUSE);
+                pd.setSeekPreviewMode(PlayerData.SEEK_PREVIEW_NONE);
+                pd.setSeekIncrementMs(5_000);
+                pd.persistNow();
+                prefs.edit().putBoolean("low_ram_1080p_v1", true).apply();
+            }
         } catch (Exception ignored) {
         }
     }

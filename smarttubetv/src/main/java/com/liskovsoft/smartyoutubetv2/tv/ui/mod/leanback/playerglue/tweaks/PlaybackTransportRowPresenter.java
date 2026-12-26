@@ -286,21 +286,19 @@ public class PlaybackTransportRowPresenter extends PlaybackRowPresenter {
         }
 
         /**
-         * Implement non-linear seek speed<br/>
-         * By increasing seek speed by 1.5 every 1 second.
+         * BBLLPlus-style smooth linear seek speed:
+         * Starts at base seek increment (default 5s) and ramps linearly (+2s per second held),
+         * capped at 30s so long-press seeking stays smooth and never overshoots exponentially.
          */
         long calculateSeekIncrement() {
+            long base = Math.max(1_000L, mPlayerData.getSeekIncrementMs());
             if (mSeekIncrementMs == -1) {
                 mSeekStartTimeMs = System.currentTimeMillis();
-                mSeekIncrementMs = mPlayerData.getSeekIncrementMs();
+                mSeekIncrementMs = base;
             } else {
-                // increase seek speed by 1.5 every 1 second
-                long timePassed = System.currentTimeMillis() - mSeekStartTimeMs;
-                long timeFactor = timePassed / SPEED_INCREASE_PERIOD_MS;
-                if (timeFactor == 1) {
-                    mSeekStartTimeMs = System.currentTimeMillis();
-                    mSeekIncrementMs *= SPEED_INCREASE_FACTOR;
-                }
+                long elapsedSec = (System.currentTimeMillis() - mSeekStartTimeMs) / 1000L;
+                long linearStep = base + elapsedSec * 2_000L;
+                mSeekIncrementMs = Math.min(linearStep, 30_000L);
             }
 
             return mSeekIncrementMs;

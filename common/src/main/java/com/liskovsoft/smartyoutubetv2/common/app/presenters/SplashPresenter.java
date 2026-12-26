@@ -121,8 +121,10 @@ public class SplashPresenter extends BasePresenter<SplashView> {
 
     private void runAppInitTasks() {
         enableHistoryIfNeeded();
-        Utils.updateChannels(getContext());
-        GDriveBackupWorker.schedule(getContext());
+        // Disabled for 2GB RAM / mainland China TV optimization:
+        // Android TV home channels sync & Google Drive backup waste RAM and background wakeups.
+        // Utils.updateChannels(getContext());
+        // GDriveBackupWorker.schedule(getContext());
         LocalDriveBackupWorker.schedule(getContext());
     }
 
