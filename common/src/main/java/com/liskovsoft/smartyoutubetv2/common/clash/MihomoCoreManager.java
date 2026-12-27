@@ -433,11 +433,16 @@ public class MihomoCoreManager {
         }
     }
 
+    private static final String GEO_BUNDLE_VERSION = "lite_v1";
+
     private void ensureGeoFilesExtracted(File clashDir) {
+        File verFile = new File(clashDir, ".geo_ver");
+        boolean forceRefresh = !verFile.exists()
+                || !GEO_BUNDLE_VERSION.equals(ClashProfileManager.readFileText(verFile).trim());
         String[] geoFiles = {"GeoSite.dat", "GeoIP.dat", "Country.mmdb"};
         for (String name : geoFiles) {
             File target = new File(clashDir, name);
-            if (target.exists() && target.length() > 1024) {
+            if (!forceRefresh && target.exists() && target.length() > 1024) {
                 continue;
             }
             try (InputStream is = mContext.getAssets().open("clash/" + name);
@@ -452,6 +457,9 @@ public class MihomoCoreManager {
             } catch (Exception e) {
                 appendLog("警告: 释放内置规则库 " + name + " 失败: " + e.getMessage());
             }
+        }
+        if (forceRefresh) {
+            ClashProfileManager.writeFileText(verFile, GEO_BUNDLE_VERSION);
         }
     }
 

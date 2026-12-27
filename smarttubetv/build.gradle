@@ -57,8 +57,10 @@ android {
         applicationId "app.smarttube"
         minSdkVersion project.properties.minSdkVersion
         targetSdkVersion project.properties.targetSdkVersion
-        versionCode 2493
-        versionName "33.03"
+        versionCode 2494
+        versionName "33.04"
+        // Keep only Chinese & English resources to reduce APK size for 16GB ROM TVs
+        resConfigs "zh", "zh-rCN", "zh-rTW", "en"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         buildConfigField "long", "TIMESTAMP", System.currentTimeMillis() + "L"
 
@@ -139,8 +141,10 @@ android {
 
     packagingOptions {
         // Ensure libmihomo.so is extracted to nativeLibraryDir so it can be executed on Android 10+
+        // Exclude unused Cronet & Conscrypt native libs (FreeTube routes via OkHttp + built-in Clash)
         jniLibs {
             useLegacyPackaging = true
+            excludes += ['**/libcronet*.so', '**/libconscrypt_jni.so']
         }
         // openvpn module fix: More than one file was found with OS independent path 'META-INF/com.android.tools/proguard/coroutines.pro'
         //exclude 'META-INF/com.android.tools/proguard/coroutines.pro'
@@ -309,17 +313,18 @@ tasks.register('downloadMihomoCore') {
             println "[Mihomo] Ready: ${outFile} (${outFile.length()} bytes)"
         }
 
-        // Also bundle offline GeoSite.dat, GeoIP.dat, Country.mmdb so Mihomo starts 100% offline in China
+        // Bundle offline Geodata (lite GeoIP/Country + full GeoSite for maximum compatibility & minimal ROM usage)
         def geoDir = file("${projectDir}/src/main/assets/clash")
         geoDir.mkdirs()
         def geoMap = [
             'GeoSite.dat'  : 'https://github.com/MetaCubeX/meta-rules-dat/releases/download/latest/geosite.dat',
-            'GeoIP.dat'    : 'https://github.com/MetaCubeX/meta-rules-dat/releases/download/latest/geoip.dat',
-            'Country.mmdb' : 'https://github.com/MetaCubeX/meta-rules-dat/releases/download/latest/country.mmdb'
+            'GeoIP.dat'    : 'https://github.com/MetaCubeX/meta-rules-dat/releases/download/latest/geoip-lite.dat',
+            'Country.mmdb' : 'https://github.com/MetaCubeX/meta-rules-dat/releases/download/latest/country-lite.mmdb'
         ]
         geoMap.each { fileName, urlStr ->
             def outFile = new File(geoDir, fileName)
-            if (outFile.exists() && outFile.length() > 100 * 1024) {
+            def isLite = urlStr.contains('-lite.')
+            if (outFile.exists() && outFile.length() > 50 * 1024 && (!isLite || outFile.length() < 2 * 1024 * 1024)) {
                 println "[Mihomo] Using cached geodata ${outFile}"
                 return
             }

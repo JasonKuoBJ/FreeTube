@@ -1152,14 +1152,12 @@ public class Utils {
     }
 
     public static int getFasterDataSource() {
-        return skipCronet() ? PlayerTweaksData.PLAYER_DATA_SOURCE_DEFAULT : preferOkHttp()
-                ? PlayerTweaksData.PLAYER_DATA_SOURCE_OKHTTP : PlayerTweaksData.PLAYER_DATA_SOURCE_CRONET;
+        // FreeTube routes via OkHttp + built-in Clash and strips unused Cronet native libs
+        return PlayerTweaksData.PLAYER_DATA_SOURCE_OKHTTP;
     }
 
     public static boolean skipCronet() {
-        // Android 6 and below may crash running Cronet???
-        //return VERSION.SDK_INT <= 23 || Helpers.equals(BuildConfig.FLAVOR, "strtarmenia");
-        return Helpers.equals(BuildConfig.FLAVOR, "strtarmenia");
+        return true;
     }
 
     private static boolean preferOkHttp() {
