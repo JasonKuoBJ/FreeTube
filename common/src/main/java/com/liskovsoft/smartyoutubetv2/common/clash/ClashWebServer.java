@@ -176,6 +176,9 @@ public class ClashWebServer {
                 res.put("ok", ok);
                 res.put("error", ok ? "" : mgr.getLastError());
                 sendJson(out, 200, res);
+                if (ok && mgr.needsAppRestartForProxy()) {
+                    mgr.restartAppWithClash(mContext);
+                }
             } else if ("POST".equals(method) && "/api/stop".equals(path)) {
                 MihomoCoreManager.instance(mContext).stop();
                 JSONObject res = new JSONObject();
@@ -205,6 +208,9 @@ public class ClashWebServer {
                     }
                 }
                 sendJson(out, 200, res);
+                if (dr.success && mgr.needsAppRestartForProxy()) {
+                    mgr.restartAppWithClash(mContext);
+                }
             } else if ("POST".equals(method) && "/api/profiles/yaml".equals(path)) {
                 JSONObject req = new JSONObject(bodyStr);
                 String name = req.optString("name", "");
@@ -222,6 +228,9 @@ public class ClashWebServer {
                     }
                 }
                 sendJson(out, 200, res);
+                if (dr.success && mgr.needsAppRestartForProxy()) {
+                    mgr.restartAppWithClash(mContext);
+                }
             } else if ("POST".equals(method) && "/api/profiles/select".equals(path)) {
                 JSONObject req = new JSONObject(bodyStr);
                 String id = req.optString("id", "");

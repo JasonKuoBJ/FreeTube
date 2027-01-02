@@ -92,6 +92,11 @@ public class ClashSettingsPresenter extends BasePresenter<Void> {
                             boolean ok = mCoreManager.start(true);
                             runOnUi(() -> {
                                 if (ok) {
+                                    if (mCoreManager.needsAppRestartForProxy()) {
+                                        dialog.closeDialog();
+                                        mCoreManager.restartAppWithClash(getContext());
+                                        return;
+                                    }
                                     MessageHelpers.showLongMessage(getContext(),
                                             "内置 Clash 已启动！FreeTube 流量已接管");
                                 } else {
@@ -265,6 +270,10 @@ public class ClashSettingsPresenter extends BasePresenter<Void> {
                                         mCoreManager.restart();
                                     }
                                     runOnUi(() -> {
+                                        if (res.success && mCoreManager.needsAppRestartForProxy()) {
+                                            mCoreManager.restartAppWithClash(getContext());
+                                            return;
+                                        }
                                         MessageHelpers.showLongMessage(getContext(),
                                                 res.success ? "订阅导入并启动成功！" : ("导入失败: " + res.error));
                                         show();

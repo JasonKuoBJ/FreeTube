@@ -1,42 +1,36 @@
 {
   "package": {
-    "downloadUrl": "https://github.com/JasonKuoBJ/FreeTube/releases/download/v33.04-freetube.3/FreeTube_stable_33.04_universal.apk",
+    "downloadUrl": "https://github.com/JasonKuoBJ/FreeTube/releases/download/v33.05-freetube.4/FreeTube_stable_33.05_universal.apk",
     "downloadUrlList": [
-      "https://github.com/JasonKuoBJ/FreeTube/releases/download/v33.04-freetube.3/FreeTube_stable_33.04_universal.apk",
-      "https://ghfast.top/https://github.com/JasonKuoBJ/FreeTube/releases/download/v33.04-freetube.3/FreeTube_stable_33.04_universal.apk"
+      "https://github.com/JasonKuoBJ/FreeTube/releases/download/v33.05-freetube.4/FreeTube_stable_33.05_universal.apk",
+      "https://ghfast.top/https://github.com/JasonKuoBJ/FreeTube/releases/download/v33.05-freetube.4/FreeTube_stable_33.05_universal.apk"
     ],
     "downloadUrlList_arm64-v8a": [
-      "https://github.com/JasonKuoBJ/FreeTube/releases/download/v33.04-freetube.3/FreeTube_stable_33.04_arm64-v8a.apk",
-      "https://ghfast.top/https://github.com/JasonKuoBJ/FreeTube/releases/download/v33.04-freetube.3/FreeTube_stable_33.04_arm64-v8a.apk"
+      "https://github.com/JasonKuoBJ/FreeTube/releases/download/v33.05-freetube.4/FreeTube_stable_33.05_arm64-v8a.apk",
+      "https://ghfast.top/https://github.com/JasonKuoBJ/FreeTube/releases/download/v33.05-freetube.4/FreeTube_stable_33.05_arm64-v8a.apk"
     ],
     "downloadUrlList_armeabi-v7a": [
-      "https://github.com/JasonKuoBJ/FreeTube/releases/download/v33.04-freetube.3/FreeTube_stable_33.04_armeabi-v7a.apk",
-      "https://ghfast.top/https://github.com/JasonKuoBJ/FreeTube/releases/download/v33.04-freetube.3/FreeTube_stable_33.04_armeabi-v7a.apk"
+      "https://github.com/JasonKuoBJ/FreeTube/releases/download/v33.05-freetube.4/FreeTube_stable_33.05_armeabi-v7a.apk",
+      "https://ghfast.top/https://github.com/JasonKuoBJ/FreeTube/releases/download/v33.05-freetube.4/FreeTube_stable_33.05_armeabi-v7a.apk"
     ],
     "downloadUrlList_x86": [
-      "https://github.com/JasonKuoBJ/FreeTube/releases/download/v33.04-freetube.3/FreeTube_stable_33.04_x86.apk",
-      "https://ghfast.top/https://github.com/JasonKuoBJ/FreeTube/releases/download/v33.04-freetube.3/FreeTube_stable_33.04_x86.apk"
+      "https://github.com/JasonKuoBJ/FreeTube/releases/download/v33.05-freetube.4/FreeTube_stable_33.05_x86.apk",
+      "https://ghfast.top/https://github.com/JasonKuoBJ/FreeTube/releases/download/v33.05-freetube.4/FreeTube_stable_33.05_x86.apk"
+    ]
+  },
+  "33.05": {
+    "versionCode": 2495,
+    "changelog": [
+      "Fix Sign-In SSLHandshakeException after enabling built-in Clash for the first time by automatically restarting FreeTube so Retrofit/OAuth clients initialize with the local proxy"
+    ],
+    "changelog_zh": [
+      "修复首次开启内置 Clash 后登录账号出现 SSLHandshakeException 无法显示 8 位验证码的问题：首次运行时启动 Clash 后自动释放端口并无缝重启应用，确保登录 OAuth 与所有 YouTube 接口全部走代理"
     ]
   },
   "33.04": {
     "versionCode": 2494,
-    "changelog": [
-      "Slimmed APK & ROM footprint for 16GB TVs: switched to lite GeoIP/Country geodata, removed unused Cronet/Conscrypt native libs, and kept Chinese/English resources only"
-    ],
     "changelog_zh": [
-      "极致瘦身优化（适配 16GB ROM 老电视）：",
-      "1. 切换为精简版 GeoIP/Country 离线规则库（保留完整 GeoSite），大幅减少安装包和电视存储双份占用",
-      "2. 移除内置 Clash 模式下闲置的 Cronet 与 Conscrypt 原生库，默认统一走 OkHttp",
-      "3. 仅保留简体中文、繁体中文与英文语言资源，剔除其余 46 种闲置语言包"
-    ]
-  },
-  "33.03": {
-    "versionCode": 2493,
-    "changelog_zh": [
-      "全新 FreeTube 钥匙解锁 YouTube 风格图标与电视横幅",
-      "新增 FreeTube 专属应用内一键更新（支持中国大陆镜像回退）",
-      "参考 BBLLPlus 优化播放体验：菜单键快捷菜单、进度条平滑线性快进",
-      "2GB RAM 老电视默认 1080p 画质与后台轻量化优化"
+      "极致瘦身优化（适配 16GB ROM 老电视）：精简规则库、移除闲置 Cronet/Conscrypt 原生库、仅保留中英文资源"
     ]
   }
 }

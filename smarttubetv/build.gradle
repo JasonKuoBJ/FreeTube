@@ -57,8 +57,8 @@ android {
         applicationId "app.smarttube"
         minSdkVersion project.properties.minSdkVersion
         targetSdkVersion project.properties.targetSdkVersion
-        versionCode 2494
-        versionName "33.04"
+        versionCode 2495
+        versionName "33.05"
         // Keep only Chinese & English resources to reduce APK size for 16GB ROM TVs
         resConfigs "zh", "zh-rCN", "zh-rTW", "en"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"

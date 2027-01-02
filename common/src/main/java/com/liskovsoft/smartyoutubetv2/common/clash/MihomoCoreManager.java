@@ -3,6 +3,7 @@ package com.liskovsoft.smartyoutubetv2.common.clash;
 import android.content.Context;
 import android.os.Build;
 
+import com.liskovsoft.sharedutils.helpers.MessageHelpers;
 import com.liskovsoft.sharedutils.mylogger.Log;
 import com.liskovsoft.sharedutils.okhttp.OkHttpManager;
 import com.liskovsoft.smartyoutubetv2.common.prefs.GeneralData;
@@ -10,6 +11,7 @@ import com.liskovsoft.smartyoutubetv2.common.prefs.PlayerTweaksData;
 import com.liskovsoft.smartyoutubetv2.common.proxy.PasswdInetSocketAddress;
 import com.liskovsoft.smartyoutubetv2.common.proxy.Proxy;
 import com.liskovsoft.smartyoutubetv2.common.proxy.ProxyManager;
+import com.liskovsoft.smartyoutubetv2.common.utils.Utils;
 
 import java.io.BufferedReader;
 import java.io.File;
@@ -46,6 +48,7 @@ public class MihomoCoreManager {
 
     private Process mProcess;
     private volatile boolean mRunning;
+    private volatile boolean mProxyActiveAtBoot;
     private volatile String mLastError = "";
     private volatile String mCoreVersion = "";
 
@@ -145,8 +148,52 @@ public class MihomoCoreManager {
             return;
         }
         boolean ok = start(true);
-        if (!ok) {
+        if (ok) {
+            mProxyActiveAtBoot = true;
+        } else {
             Log.e(TAG, "Failed to auto-start Mihomo: " + mLastError);
+        }
+    }
+
+    /**
+     * Returns true if Clash was started AFTER app boot (meaning Retrofit/OAuth OkHttpClient
+     * singletons may have cached direct no-proxy connections and need an app rebirth).
+     */
+    public boolean needsAppRestartForProxy() {
+        return !mProxyActiveAtBoot && isRunning();
+    }
+
+    /**
+     * Cleanly terminates child Mihomo/WebServer processes (keeping Clash enabled in prefs)
+     * and triggers ProcessPhoenix rebirth so Retrofit/OAuth clients initialize with proxy.
+     */
+    public void restartAppWithClash(Context context) {
+        final Context appCtx = context != null ? context.getApplicationContext() : mContext;
+        mClashData.setEnabled(true);
+        mClashData.setAutoStart(true);
+        appendLog("首次启用 Clash 代理，即将自动重启 FreeTube 以接管登录与全部接口流量...");
+        Utils.post(() -> MessageHelpers.showLongMessage(appCtx,
+                "内置 Clash 已就绪，正在自动重启以接管全部流量..."));
+        Utils.postDelayed(() -> {
+            stopProcessOnly();
+            ClashWebServer.instance(appCtx).stop();
+            Utils.restartTheApp(appCtx);
+        }, 1200);
+    }
+
+    private void stopProcessOnly() {
+        synchronized (mProcessLock) {
+            if (mProcess != null) {
+                try {
+                    mProcess.destroy();
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                        mProcess.destroyForcibly();
+                    }
+                } catch (Exception ignored) {
+                }
+                mProcess = null;
+            }
+            mRunning = false;
         }
     }
 
